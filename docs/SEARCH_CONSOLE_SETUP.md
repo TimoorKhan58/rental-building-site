@@ -1,11 +1,11 @@
 # Google Search Console — setup & monitoring
 
-Use this checklist after deploying `https://citycenter-c1markaz-b17.pk/` (or your production domain).
+Use this checklist after deploying `https://rental-building-site.vercel.app/` (or your production domain).
 
 ## 1. Verify property
 
 1. Go to [Google Search Console](https://search.google.com/search-console).
-2. Add a **URL prefix** property: `https://citycenter-c1markaz-b17.pk/`
+2. Add a **URL prefix** property: `https://rental-building-site.vercel.app/`
 3. Verify using one of:
    - **HTML file upload** (place the file in site root), or
    - **DNS TXT record** (if you control DNS), or
@@ -13,7 +13,7 @@ Use this checklist after deploying `https://citycenter-c1markaz-b17.pk/` (or you
 
 ## 2. Submit sitemap
 
-1. In Search Console: **Sitemaps** → add: `https://citycenter-c1markaz-b17.pk/sitemap.xml`
+1. In Search Console: **Sitemaps** → add: `https://rental-building-site.vercel.app/sitemap.xml`
 2. Ensure [`robots.txt`](../robots.txt) at the root references the same sitemap URL (already configured).
 
 ## 3. Request indexing for new pages

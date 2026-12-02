@@ -1,20 +1,138 @@
 {
-  "origin": "https://citycenter-c1markaz-b17.pk",
+  "origin": "https://rental-building-site.vercel.app",
+  "brandName": "City Center",
+  "streetAddress": "Street 41, C1 Markaz",
+  "locality": "B-17, Islamabad",
+  "ogImagePath": "/assets/og-share.jpg",
   "phones": [
     {
-      "label": "Phone / WhatsApp",
+      "label": "Leasing and WhatsApp",
       "phoneDisplay": "+92 330 9089380",
       "phoneTel": "+923309089380",
       "whatsappE164": "923309089380"
     },
     {
-      "label": "Phone / call",
+      "label": "Alternate call number",
       "phoneDisplay": "+92 346 5849077",
-      "phoneTel": "+923465849077",
-      "whatsappE164": "923465849077"
+      "phoneTel": "+923465849077"
     }
   ],
-  "brandName": "City Center C1 Markaz B-17",
-  "streetAddress": "C1 Block, Street 41, B-17, Islamabad",
-  "ogImagePath": "/assets/og-share.jpg"
+  "categories": [
+    {
+      "id": "shop",
+      "label": "Shops",
+      "route": "/shops-for-rent-c1-markaz-b17/",
+      "title": "Shops for Rent in C1 Markaz, B-17 Islamabad",
+      "headline": "Shop rentals in C1 Markaz, B-17",
+      "description": "Compare typical shop rents and sizes at City Center on Street 41 in C1 Markaz, B-17 Islamabad. Ask about frontage, current availability and a viewing.",
+      "image": "retail",
+      "alt": "Street-facing retail interior concept with corner glazing",
+      "units": [
+        {
+          "id": "shop",
+          "name": "Retail shop",
+          "size": "280 sq ft",
+          "detail": "Ground or podium",
+          "rent": [
+            35000,
+            40000
+          ]
+        }
+      ],
+      "questions": [
+        [
+          "Which floor and frontage are available?",
+          "Ask for the exact floor, shop frontage and fit-out before arranging a viewing."
+        ],
+        [
+          "Can I use the shop for my type of business?",
+          "Share your business type with the leasing team and confirm permitted use, signage and utility requirements before committing."
+        ]
+      ]
+    },
+    {
+      "id": "flat",
+      "label": "Flats",
+      "route": "/flats-for-rent-b17-islamabad/",
+      "title": "1–3 Bedroom Flats for Rent in B-17 Islamabad",
+      "headline": "Flats for rent in B-17 Islamabad",
+      "description": "Compare indicative monthly rents and sizes for 1-, 2- and 3-bedroom flats at City Center in C1 Markaz, B-17. Request current photos and a viewing.",
+      "image": "residential",
+      "alt": "Illustrative living room with neutral upholstery and warm wood",
+      "units": [
+        {
+          "id": "flat-1",
+          "name": "1-bedroom flat",
+          "size": "450 sq ft",
+          "detail": "1 bedroom",
+          "rent": [
+            30000,
+            35000
+          ]
+        },
+        {
+          "id": "flat-2",
+          "name": "2-bedroom flat",
+          "size": "749 sq ft",
+          "detail": "2 bedrooms",
+          "rent": [
+            40000,
+            45000
+          ]
+        },
+        {
+          "id": "flat-3",
+          "name": "3-bedroom flat",
+          "size": "1,049 sq ft",
+          "detail": "3 bedrooms",
+          "rent": [
+            45000,
+            50000
+          ]
+        }
+      ],
+      "questions": [
+        [
+          "Are flats furnished?",
+          "Furnishing depends on the specific flat. Ask for current photos and a list of included items."
+        ],
+        [
+          "Can I choose a floor or orientation?",
+          "Share your preference when you enquire. Confirm floor, access and natural light at the viewing."
+        ]
+      ]
+    },
+    {
+      "id": "office",
+      "label": "Offices",
+      "route": "/offices-for-rent-b17-islamabad/",
+      "title": "Offices for Rent in B-17 Islamabad",
+      "headline": "Offices for rent in B-17 Islamabad",
+      "description": "See indicative office rents and sizes at City Center on Street 41 in C1 Markaz, B-17. Ask about fit-out, current availability and a viewing.",
+      "image": "workspace",
+      "alt": "Illustrative office suite with a glass meeting room",
+      "units": [
+        {
+          "id": "office",
+          "name": "Office suite",
+          "size": "350 sq ft",
+          "detail": "Ask about floor and fit-out",
+          "rent": [
+            25000,
+            30000
+          ]
+        }
+      ],
+      "questions": [
+        [
+          "What should I check before renting an office?",
+          "Confirm internet options, power arrangements, visitor access and operating hours for the specific office."
+        ],
+        [
+          "Can I bring my team to a viewing?",
+          "Ask the leasing team to confirm a time and tell them how many people will attend."
+        ]
+      ]
+    }
+  ]
 }

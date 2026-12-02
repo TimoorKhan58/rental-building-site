@@ -1,22 +1,15 @@
 # Site configuration
 
-Business constants live in **`site-config.json`** (source of truth for tooling) and **`site-config.js`** (exposed to the browser as `window.__SITE__`).
+`site-config.json` supplies the public origin, address, phones, rental categories and indicative monthly rents. The first phone entry is the WhatsApp destination. Any additional phone in the contact section is labelled as a call option.
 
-## When you change domain or phone
+Set `origin` to the verified public HTTPS host and regenerate the site. All canonical URLs, the sitemap, robots, social metadata and structured data use this value. The current value is the working Vercel production host. If a custom domain is confirmed, configure and verify it in Vercel before changing `origin`.
 
-1. Edit **`site-config.json`**: `origin`, and the **`phones`** array. Each entry can have:
-   - **`label`**: short line above the number (e.g. `Reception` or `Leasing (WhatsApp)`).
-   - **`phoneDisplay`**: human-readable number (e.g. `+92 330 9089380`).
-   - **`phoneTel`**: `tel:` link (E.164 such as `+923309089380`).
-   - **`whatsappE164`**: digits only, no `+` (e.g. `923309089380`) for WhatsApp deep links. Add more `phones` objects for additional numbers; the **first** entry is the default for site-wide `wa.me` links and the inquiry form.
-2. Edit **`site-config.js`** to match the same `phones` list (kept in sync manually).
-3. Update **`index.html`**: JSON-LD `telephone` (and `contactPoint` if needed), noscript `tel` fallback, plus subpages: canonical URLs, `og:url`, JSON-LD `@id` / `url` fields, and any hardcoded `tel:` / `wa.me` links.
-4. Update **`sitemap.xml`**, **`robots.txt`**, and this doc if URLs change.
-5. Run **`npm run validate`** to catch mismatches.
-
-`main.js` reads WhatsApp base URL from `window.__SITE__.whatsappUrl` when `site-config.js` loads first.
+The cards describe rental types and use indicative rents. Publish unit-level availability after leasing confirms the unit, rent and last-checked date. The Maps button searches the street address. Use a confirmed entrance pin if leasing supplies one.
 
 ## Media
 
-- **`assets/og-share.jpg`** — social share image (replace with your photo; optional legacy `og-share.png` via `npm run generate:og`).
-- **`assets/media/*.svg`** — placeholders; replace with real JPEG/WebP and update HTML `src` / `alt` (see `assets/README.md`).
+The site uses labelled AI-generated architectural and interior illustrations. Confirm the rights and property details of replacement photos. Replace the full-width WebP masters listed in `scripts/build-media.mjs`, or update those paths, then run `npm run build:media` for the smaller sizes and social card. Update alt text and captions in `scripts/build-site.mjs` or `site-config.json` when genuine property photos are available.
+
+## Enquiry measurement
+
+The Vercel Web Analytics entry point sends a WhatsApp enquiry click event on the canonical host with its placement and rental-type ID. It sends no enquiry message, phone input or user-entered fields. Verify the event in the Vercel project after a production release. A click measures a handoff to WhatsApp. Leasing can confirm incoming messages and booked viewings.

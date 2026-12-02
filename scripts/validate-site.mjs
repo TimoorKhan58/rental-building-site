@@ -28,7 +28,7 @@ const ogSuffix = (cfg.ogImagePath || '/assets/og-share.jpg').replace(/^\//, '');
 
 function walkHtml(dir, acc = []) {
   for (const ent of readdirSync(dir, { withFileTypes: true })) {
-    if (ent.name === 'node_modules' || ent.name === '.git') continue;
+    if (['node_modules', 'dist', '.git'].includes(ent.name)) continue;
     const p = join(dir, ent.name);
     if (ent.isDirectory()) walkHtml(p, acc);
     else if (ent.name.endsWith('.html')) acc.push(p);
@@ -37,20 +37,37 @@ function walkHtml(dir, acc = []) {
 }
 
 const htmlFiles = walkHtml(root);
+const publishedPaths = new Map(htmlFiles.map((file) => [
+  '/' + file.slice(root.length + 1).replace(/index\.html$/, ''), readFileSync(file, 'utf8')
+]));
 let errors = 0;
 
 for (const file of htmlFiles) {
   const rel = file.replace(root + '\\', '').replace(root + '/', '');
   const text = readFileSync(file, 'utf8');
-  if (!text.includes(origin)) {
-    console.error(`[${rel}] expected origin ${origin} in file`);
+  const expectedCanonical = origin + '/' + rel.replace(/index\.html$/, '');
+  if (!text.includes(`<link rel="canonical" href="${expectedCanonical}">`)) {
+    console.error(`[${rel}] expected canonical ${expectedCanonical}`);
     errors++;
   }
   if (!text.includes(waPath)) {
     console.error(`[${rel}] expected WhatsApp link ${waPath}`);
     errors++;
   }
-  if (!text.includes(ogSuffix) && !text.includes('og-share')) {
+  for (const match of text.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const ref = match[1];
+    if (!ref.startsWith('/') && !ref.startsWith('#')) continue;
+    const url = new URL(ref, expectedCanonical);
+    const destination = publishedPaths.get(url.pathname);
+    if (destination === undefined && (url.pathname.endsWith('/') || !existsSync(join(root, url.pathname)))) {
+      console.error(`[${rel}] missing local URL ${ref}`);
+      errors++;
+    } else if (destination !== undefined && url.hash && !destination.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`)) {
+      console.error(`[${rel}] missing target ${ref}`);
+      errors++;
+    }
+  }
+  if (!text.includes(ogSuffix) || !existsSync(join(root, ogSuffix))) {
     console.error(`[${rel}] expected local OG asset reference`);
     errors++;
   }

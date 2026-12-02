@@ -1,21 +1,18 @@
-# City Center — C1 Markaz B-17
+# City Center · C1 Markaz, B-17
 
-Static marketing site (HTML, CSS, vanilla JS). Deploy the folder as static files.
+Static rental site with six indexable routes. The HTML renders with JavaScript disabled. JavaScript adds mobile menu controls and rental filters. Enquiry links open drafts in WhatsApp.
 
-## Tooling
+## Local development
 
-```bash
-npm install
-npm run validate      # origin, WhatsApp, OG checks + html-validate
-npm run generate:media  # SVG placeholders in assets/media/
-npm run generate:og     # optional branded og-share.png (site default is og-share.jpg)
-npm run build:analytics # rebuild vendor/vercel-analytics.js after upgrading @vercel/analytics
+```sh
+npm ci
+npm run build
+npm run validate
+npm run check:generated
+npm run build -- --publish
+python -m http.server 8080 --directory dist
 ```
 
-- **Config:** [`site-config.json`](site-config.json) and [`site-config.js`](site-config.js) — see [`docs/CONFIG.md`](docs/CONFIG.md).
-- **Styles:** [`styles.css`](styles.css) imports partials under [`css/`](css/).
-- **Media:** [`assets/README.md`](assets/README.md).
+Edit shared business data in `site-config.json`, markup in `scripts/build-site.mjs`, and visual styles in `styles.css`. Run `npm run build` and commit the regenerated HTML and sitemap with source changes. The Vercel build publishes only the staged `dist/` directory.
 
-## Vercel Web Analytics
-
-Pages load [`vendor/vercel-analytics.js`](vendor/vercel-analytics.js), built from [`scripts/analytics-entry.mjs`](scripts/analytics-entry.mjs) via `npm run build:analytics`. In the Vercel project dashboard, enable **Web Analytics** (Project → Analytics), deploy, then browse the site; events usually appear within ~30 seconds.
+Run `npm run build:media` after replacing one of the source photos. Run `npm run build:analytics` after changing the analytics entry point. See [configuration](docs/CONFIG.md).
