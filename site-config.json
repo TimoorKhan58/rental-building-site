@@ -1,42 +1,70 @@
 {
   "origin": "https://rental-building-site.vercel.app",
-  "brandName": "City Center",
+  "brandName": "City Center Plaza",
   "streetAddress": "Street 41, C1 Markaz",
   "locality": "B-17, Islamabad",
   "ogImagePath": "/assets/og-share.jpg",
   "phones": [
     {
       "label": "Leasing and WhatsApp",
-      "phoneDisplay": "+92 330 9089380",
+      "phoneDisplay": "0330 9089380",
       "phoneTel": "+923309089380",
       "whatsappE164": "923309089380"
-    },
-    {
-      "label": "Alternate call number",
-      "phoneDisplay": "+92 346 5849077",
-      "phoneTel": "+923465849077"
     }
   ],
   "categories": [
+    {
+      "id": "office",
+      "label": "Offices",
+      "route": "/offices-for-rent-b17-islamabad/",
+      "title": "Offices and Commercial Studios for Rent in B-17 Islamabad",
+      "headline": "Offices and commercial studios in B-17",
+      "description": "Enquire about office suites and commercial studios at City Center Plaza in C1 Markaz, B-17 Islamabad. Ask about layouts, fit-out and viewing times.",
+      "image": "workspace",
+      "alt": "Illustrative office suite with a glass meeting room",
+      "units": [
+        {
+          "id": "office",
+          "name": "Office suite",
+          "detail": "Ask about floor, size, fit-out and monthly rent."
+        },
+        {
+          "id": "commercial-studio",
+          "name": "Commercial studio",
+          "detail": "Describe how you’ll use the space and confirm permitted use, power and access."
+        }
+      ],
+      "questions": [
+        [
+          "What should I check before renting an office?",
+          "Confirm internet options, power arrangements, visitor access and operating hours for the specific office."
+        ],
+        [
+          "Can I bring my team to a viewing?",
+          "Ask the leasing team to confirm a time and tell them how many people will attend."
+        ],
+        [
+          "What uses are permitted in a commercial studio?",
+          "Tell leasing what you plan to do in the studio. Ask them to confirm permitted use and the power, ventilation and access your work requires."
+        ]
+      ],
+      "railLabel": "Workspace",
+      "summary": "Offices and commercial studios"
+    },
     {
       "id": "shop",
       "label": "Shops",
       "route": "/shops-for-rent-c1-markaz-b17/",
       "title": "Shops for Rent in C1 Markaz, B-17 Islamabad",
       "headline": "Shop rentals in C1 Markaz, B-17",
-      "description": "Compare typical shop rents and sizes at City Center on Street 41 in C1 Markaz, B-17 Islamabad. Ask about frontage, current availability and a viewing.",
+      "description": "Enquire about shops at City Center Plaza in C1 Markaz, B-17 Islamabad. Ask about frontage, permitted use, current rent and viewing times.",
       "image": "retail",
       "alt": "Street-facing retail interior concept with corner glazing",
       "units": [
         {
           "id": "shop",
           "name": "Retail shop",
-          "size": "280 sq ft",
-          "detail": "Ground or podium",
-          "rent": [
-            35000,
-            40000
-          ]
+          "detail": "Ask about frontage, permitted use, fit-out and monthly rent."
         }
       ],
       "questions": [
@@ -48,91 +76,53 @@
           "Can I use the shop for my type of business?",
           "Share your business type with the leasing team and confirm permitted use, signage and utility requirements before committing."
         ]
-      ]
+      ],
+      "railLabel": "Retail",
+      "summary": "Street-front retail"
     },
     {
       "id": "flat",
-      "label": "Flats",
+      "label": "Apartments",
       "route": "/flats-for-rent-b17-islamabad/",
-      "title": "1–3 Bedroom Flats for Rent in B-17 Islamabad",
-      "headline": "Flats for rent in B-17 Islamabad",
-      "description": "Compare indicative monthly rents and sizes for 1-, 2- and 3-bedroom flats at City Center in C1 Markaz, B-17. Request current photos and a viewing.",
+      "title": "Studio and 1–3 Bedroom Apartments for Rent in B-17 Islamabad",
+      "headline": "Apartments for rent in B-17 Islamabad",
+      "description": "Ask about residential studios and 1-, 2- and 3-bedroom apartments at City Center Plaza in C1 Markaz, B-17 Islamabad. Request current photos and a viewing.",
       "image": "residential",
       "alt": "Illustrative living room with neutral upholstery and warm wood",
       "units": [
         {
+          "id": "residential-studio",
+          "name": "Residential studio",
+          "detail": "Ask about the open-plan layout, kitchen, bathroom and furnishing."
+        },
+        {
           "id": "flat-1",
-          "name": "1-bedroom flat",
-          "size": "450 sq ft",
-          "detail": "1 bedroom",
-          "rent": [
-            30000,
-            35000
-          ]
+          "name": "1-bedroom apartment",
+          "detail": "Ask about floor, size, furnishing and monthly rent."
         },
         {
           "id": "flat-2",
-          "name": "2-bedroom flat",
-          "size": "749 sq ft",
-          "detail": "2 bedrooms",
-          "rent": [
-            40000,
-            45000
-          ]
+          "name": "2-bedroom apartment",
+          "detail": "Ask about bathrooms, furnishing and parking."
         },
         {
           "id": "flat-3",
-          "name": "3-bedroom flat",
-          "size": "1,049 sq ft",
-          "detail": "3 bedrooms",
-          "rent": [
-            45000,
-            50000
-          ]
+          "name": "3-bedroom apartment",
+          "detail": "Ask about floor area, lift access and parking."
         }
       ],
       "questions": [
         [
-          "Are flats furnished?",
-          "Furnishing depends on the specific flat. Ask for current photos and a list of included items."
+          "Are apartments furnished?",
+          "Furnishing depends on the specific apartment. Ask for current photos and a list of included items."
         ],
         [
           "Can I choose a floor or orientation?",
           "Share your preference when you enquire. Confirm floor, access and natural light at the viewing."
         ]
-      ]
-    },
-    {
-      "id": "office",
-      "label": "Offices",
-      "route": "/offices-for-rent-b17-islamabad/",
-      "title": "Offices for Rent in B-17 Islamabad",
-      "headline": "Offices for rent in B-17 Islamabad",
-      "description": "See indicative office rents and sizes at City Center on Street 41 in C1 Markaz, B-17. Ask about fit-out, current availability and a viewing.",
-      "image": "workspace",
-      "alt": "Illustrative office suite with a glass meeting room",
-      "units": [
-        {
-          "id": "office",
-          "name": "Office suite",
-          "size": "350 sq ft",
-          "detail": "Ask about floor and fit-out",
-          "rent": [
-            25000,
-            30000
-          ]
-        }
       ],
-      "questions": [
-        [
-          "What should I check before renting an office?",
-          "Confirm internet options, power arrangements, visitor access and operating hours for the specific office."
-        ],
-        [
-          "Can I bring my team to a viewing?",
-          "Ask the leasing team to confirm a time and tell them how many people will attend."
-        ]
-      ]
+      "railLabel": "Residential",
+      "summary": "Studios and 1–3 bedroom apartments"
     }
   ]
 }
