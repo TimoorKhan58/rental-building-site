@@ -41,6 +41,9 @@ const publishedPaths = new Map(htmlFiles.map((file) => [
   '/' + file.slice(root.length + 1).replace(/index\.html$/, ''), readFileSync(file, 'utf8')
 ]));
 let errors = 0;
+const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+const titles = new Set();
+const descriptions = new Set();
 
 for (const file of htmlFiles) {
   const rel = file.replace(root + '\\', '').replace(root + '/', '');
@@ -49,6 +52,28 @@ for (const file of htmlFiles) {
   if (!text.includes(`<link rel="canonical" href="${expectedCanonical}">`)) {
     console.error(`[${rel}] expected canonical ${expectedCanonical}`);
     errors++;
+  }
+  const title = text.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = text.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  const graph = JSON.parse(text.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1] || '{}')['@graph'];
+  const page = graph?.find(item => item['@type'] === 'WebPage');
+  if (!title || titles.has(title) || !description || descriptions.has(description) ||
+      (text.match(/<h1[ >]/g) || []).length !== 1 ||
+      !sitemap.includes('<loc>' + expectedCanonical + '</loc>') ||
+      !text.includes('property="og:url" content="' + expectedCanonical + '"') ||
+      page?.url !== expectedCanonical) {
+    console.error('Missing, duplicate or inconsistent search metadata', rel);
+    errors++;
+  }
+  titles.add(title);
+  descriptions.add(description);
+  for (const entry of page?.mainEntity?.itemListElement || []) {
+    const target = new URL(entry.url);
+    if (target.origin !== origin || !publishedPaths.get(target.pathname)?.includes('id="' + target.hash.slice(1) + '"') ||
+        !text.includes(entry.name)) {
+      console.error('Rental markup does not match visible content', entry.url);
+      errors++;
+    }
   }
   if (!text.includes(waPath)) {
     console.error(`[${rel}] expected WhatsApp link ${waPath}`);

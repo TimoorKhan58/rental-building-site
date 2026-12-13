@@ -9,9 +9,19 @@ const locationPath = '/location/c1-markaz-b17-islamabad/';
 const guidePath = '/c1-markaz-b17-renting-guide/';
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=City%20Center%20C1%20Markaz&query_place_id=ChIJa9ZyDrCj3zgRFLOuObRFeLo';
 const number = new Intl.NumberFormat('en-PK');
+const units = categories.flatMap(c => c.units);
+function priceRange(items) {
+  const values = items.flatMap(unit => unit.rent);
+  return 'PKR ' + rent([Math.min(...values), Math.max(...values)]);
+}
+function overview(category) {
+  const sizes = category.units.map(unit => unit.size.replace(' sq ft', ''));
+  const space = {flat:'1–3 bedroom flats', shop:'shops', office:'offices'}[category.id];
+  return `Indicative rent for ${space} at City Center, B-17 Islamabad is ${priceRange(category.units)} per month. Approximate area: ${[...new Set([sizes[0], sizes.at(-1)])].join('–')} sq ft.`;
+}
 const homeTitle = 'City Center B-17 | Shops, Flats & Offices for Rent';
-const homeDescription = 'Explore shops, 1–3 bedroom flats and offices at City Center, Street 41, C1 Markaz, B-17 Islamabad. Compare indicative rents and request a viewing.';
-const directionsMessage = 'Hi City Center, could you share the exact building entrance pin for Street 41, C1 Markaz, B-17?';
+const homeDescription = `Compare shops, flats and offices at City Center, C1 Markaz, B-17 Islamabad. Indicative rents of ${priceRange(units)} per month. Request photos or a viewing.`;
+const directionsMessage = 'Hi City Center, could you share the exact building entrance pin for City Center C1 Markaz, B-17?';
 
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -38,12 +48,12 @@ function image(key, alt, { eager = false, sizes = '(min-width: 1050px) 360px, (m
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="City Center home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>City Center</strong><small>B-17 · Islamabad</small></span></a>`;
+  return `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>City Center</strong><small>B-17 · Islamabad</small></span></a>`;
 }
 
 function header(path) {
   const home = path === '/';
-  return `<header class="site-header${home ? ' home-header' : ''}"><div class="utility"><div class="shell"><a href="https://wa.me/${leasing.whatsappE164}">WhatsApp · ${leasing.phoneDisplay}</a><a href="tel:${leasing.phoneTel}">Call leasing</a><a class="address-link" href="${locationPath}">Street 41 · C1 Markaz, Islamabad</a></div></div>
+  return `<header class="site-header${home ? ' home-header' : ''}"><div class="utility"><div class="shell"><a href="https://wa.me/${leasing.whatsappE164}">WhatsApp · ${leasing.phoneDisplay}</a><a href="tel:${leasing.phoneTel}">Call leasing</a><a class="address-link" href="${locationPath}">C1 Markaz · B-17, Islamabad</a></div></div>
   <div class="shell header-row">
     ${brand()}
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-navigation" hidden>Menu</button>
@@ -83,9 +93,25 @@ function schema(path, title, description) {
     '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: brandName + ' B-17'
   };
   page.isPartOf = { '@id': site['@id'] };
+  page.inLanguage = 'en-PK';
+  place.alternateName = 'City Center C1 Markaz';
   const graph = [site, place, page];
+  const listed = path === '/' ? categories : categories.filter(c => c.route === path);
+  if (listed.length) {
+    const entries = listed.flatMap(c => c.units.map(unit => ({
+      '@type': 'ListItem', name: unit.name,
+      url: origin + c.route + '#unit-' + unit.id,
+      description: `Approx. ${unit.size}. Indicative monthly rent: PKR ${rent(unit.rent)}.`
+    })));
+    page.mainEntity = {
+      '@type': 'ItemList', name: 'City Center rental types',
+      numberOfItems: entries.length,
+      itemListElement: entries.map((entry, i) => ({ ...entry, position: i + 1 }))
+    };
+  }
   if (path !== '/') {
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
+    page.breadcrumb = { '@id': origin + path + '#breadcrumbs' };
+    graph.push({ '@type': 'BreadcrumbList', '@id': page.breadcrumb['@id'], itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
       { '@type': 'ListItem', position: 2, name: title, item: origin + path }
     ] });
@@ -102,9 +128,12 @@ function page({ path, title, description, body }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escape(description)}">
-  <meta name="theme-color" content="#121514">
+  <meta name="theme-color" content="#081837">
   <title>${escape(pageTitle)}</title>
   <link rel="canonical" href="${origin + path}">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:locale" content="en_PK">
+  <meta property="og:site_name" content="City Center B-17">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escape(pageTitle)}">
   <meta property="og:description" content="${escape(description)}">
@@ -116,7 +145,7 @@ function page({ path, title, description, body }) {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/site-icon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
+  ${path === '/' ? '<link rel="preload" as="image" href="/assets/media/exterior-600.webp" imagesrcset="/assets/media/exterior-600.webp 600w, /assets/media/exterior-1080.webp 1080w, /assets/media/exterior-1536.webp 1536w" imagesizes="100vw" fetchpriority="high">\n  ' : ''}<link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">${schema(path, title, description)}</script>
   <script src="/main.js" defer></script>
   <script src="/vendor/vercel-analytics.js" defer></script>
@@ -135,11 +164,11 @@ function page({ path, title, description, body }) {
 function unitCard(unit, category) {
   const message = `Hi City Center, I’m interested in viewing a ${unit.name.toLowerCase()} at C1 Markaz, B-17. Could you share current availability, exact rent, deposit, photos and viewing times?`;
   return `<article id="unit-${unit.id}" class="unit-card" data-category="${category.id}" data-min="${unit.rent[0]}">
-    <div class="unit-title"><h3>${escape(unit.name)}</h3></div>
+    <div class="unit-title"><h3>${escape(unit.name)}</h3><a class="cost-link" href="${guidePath}?space=${unit.id}#costs" aria-label="Estimate costs for ${escape(unit.name)}">Estimate costs →</a></div>
     <p class="unit-facts"><span>Approx. ${escape(unit.size)}</span><span>${escape(unit.detail)}</span></p>
     <div class="unit-bottom">
       <p><strong>PKR ${rent(unit.rent)}</strong> <span>/ month</span></p>
-      ${enquiryLink('Check availability', message, 'unit_card', 'unit-enquiry', unit.id)}
+      ${enquiryLink('Request photos', message, 'unit_card', 'unit-enquiry', unit.id)}
     </div>
   </article>`;
 }
@@ -157,6 +186,8 @@ function categoryCards() {
   }).join('');
 }
 
+const rentQuestion = ['How much is rent at City Center in B-17?',
+  'Indicative monthly rents at City Center, C1 Markaz are ' + categories.map(c => priceRange(c.units) + ' for ' + c.label.toLowerCase()).join(', ') + '. Confirm the exact rent and any extra charges with leasing.'];
 const commonQuestions = [
   ['How do I arrange a viewing?', 'Choose a space and open WhatsApp with your enquiry. Ask the leasing team to confirm a time and send the building entrance pin.'],
   ['Are the rents and availability on this site current?', 'The displayed rents and sizes are indicative. Ask the leasing team to confirm the available unit, its rent, deposit and any separate charges.'],
@@ -195,36 +226,36 @@ function contact(message, chooseType = false) {
 
 function locationCard() {
   return `<section id="location" class="location-block" aria-labelledby="location-title"><div class="shell location-layout">
-    <div><p class="eyebrow">Location</p><h2 id="location-title" tabindex="-1">Find us in <span>C1 Markaz</span></h2><p>City Center is on Street 41 in B-17, Islamabad. Ask the leasing team for the exact entrance pin before setting out.</p><a class="text-link" href="${locationPath}">Read the location guide</a></div>
-    <div class="address-card"><span class="location-mark" aria-hidden="true"></span><h3>City Center C1 Markaz</h3><p>Street 41 · B-17, Islamabad</p><a class="button button-secondary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
+    <div><p class="eyebrow">Location</p><h2 id="location-title" tabindex="-1">Find us in <span>C1 Markaz</span></h2><p>Search for City Center C1 Markaz in B-17, Islamabad, or enter the plus code MRM7+H7R in Google Maps.</p><a class="text-link" href="${locationPath}">Read the location guide</a></div>
+    <div class="address-card"><span class="location-mark" aria-hidden="true"></span><h3>City Center C1 Markaz</h3><p>${escape(address)}</p><a class="button button-secondary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
   </div></section>`;
 }
 
 function home() {
   return `<section id="pathways" class="hero" aria-labelledby="home-title">
-    <figure class="hero-media" id="gallery">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '100vw' })}<figcaption>Concept image · Actual property may differ</figcaption></figure>
+    <figure class="hero-media" id="gallery">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '100vw' })}<figcaption>Illustration · Request current photos</figcaption></figure>
     <div class="shell hero-content" aria-live="polite">
       <p class="eyebrow"><span class="location-mark" aria-hidden="true"></span>City Center · C1 Markaz</p>
       <h1 id="home-title">Shops, flats &amp; offices <span>in B-17 Islamabad</span></h1>
-      <p class="hero-lead">From a street-front shop to a three-bedroom flat, compare spaces on Street 41 and plan your visit.</p>
+      <p class="hero-lead">Indicative monthly rent: ${priceRange(units)}. Compare sizes and request photos of the space you want to see.</p>
       <div class="hero-actions"><a class="button button-light" href="#units">Explore spaces</a><a class="hero-viewing" href="#comparison">Compare rents</a></div>
     </div>
     <div class="slides" hidden>
       <button type="button" aria-label="Previous slide">‹</button>
-      <button type="button" aria-label="Overview" aria-pressed="true">01</button>
-      ${categories.map((c,i)=>`<button type="button" aria-label="${c.label}" aria-pressed="false" data-image="${c.image}" data-alt="${escape(c.alt)}" data-link="${c.route}" data-copy="${escape(c.description)}">0${i+2}</button>`).join('')}
+      <button type="button" aria-label="01 Overview" aria-pressed="true">01</button>
+      ${categories.map((c,i)=>`<button type="button" aria-label="0${i+2} ${c.label}" data-label="${c.label}" aria-pressed="false" data-image="${c.image}" data-alt="${escape(c.alt)}" data-link="${c.route}" data-copy="${escape(overview(c))}">0${i+2}</button>`).join('')}
       <button type="button" aria-label="Next slide">›</button>
     </div>
   </section>
-  <form class="finder shell" action="#comparison" hidden>
+  <form class="finder shell" method="get" action="#comparison">
     <label>Space type<select name="unit"><option value="all">All spaces</option>${categories.map(c=>`<option value="${c.id}">${c.label}</option>`).join('')}</select></label>
     <label>Monthly budget<select name="budget"><option value="">Any budget</option>${[25000,30000,35000,40000,45000,50000].map(n=>`<option value="${n}">PKR ${number.format(n)}</option>`).join('')}</select></label>
     <button class="button button-primary" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 7 7"></path></svg> Find spaces</button>
   </form>
   <section id="units" class="section shell listings" aria-labelledby="units-title">
-    <div class="section-heading"><h2 id="units-title" tabindex="-1">Explore <span>City Center</span></h2><p>Choose a space to see sizes, indicative monthly rents and questions to ask at a viewing.</p></div>
+    <div class="section-heading"><h2 id="units-title" tabindex="-1">Explore <span>City Center</span></h2><p>In C1 Markaz, City Center offers retail shops, one- to three-bedroom flats and office suites.</p></div>
     <div class="category-grid">${categoryCards()}</div>
-    <p class="gallery-note">Interior illustrations. Ask for current photos of available units.</p>
+    <p class="gallery-note">These images are illustrations. Use “Request photos” below to ask about a specific unit.</p>
     <div class="unit-comparison" id="comparison" tabindex="-1">
       <div class="comparison-heading"><h3>Compare monthly rents</h3><div class="filters" role="group" aria-label="Filter rental types" hidden><button type="button" data-filter="all" aria-pressed="true">All</button>${categories.map(({ id, label }) => `<button type="button" data-filter="${id}" aria-pressed="false">${label}</button>`).join('')}</div></div>
       <div class="results"><p role="status" id="filter-status"></p><button type="button" id="reset-search" hidden>Clear filters</button></div>
@@ -239,7 +270,7 @@ function home() {
   </section>
   ${locationCard()}
   ${contact(undefined, true)}
-  ${faq()}`;
+  ${faq([rentQuestion, ...commonQuestions])}`;
 }
 
 function breadcrumb(label) {
@@ -256,12 +287,17 @@ function relatedLinks(category) {
 
 function categoryPage(category) {
   return `<section class="shell inner-hero" aria-labelledby="page-title">
-    <div>${breadcrumb(category.label)}<h1 id="page-title">${escape(category.headline)}</h1><p class="hero-lead">${escape(category.description)}</p><a class="button button-primary" href="#types">View sizes and rents</a></div>
+    <div>${breadcrumb(category.label)}<h1 id="page-title">${escape(category.headline)}</h1><p class="hero-lead">${escape(overview(category))}</p><a class="button button-primary" href="#types">View sizes and rents</a></div>
     <figure class="hero-media">${image(category.image, category.alt, { eager: true })}<figcaption>Interior illustration · actual unit differs</figcaption></figure>
   </section>
   <section id="types" class="section shell" aria-labelledby="type-title">
     <div class="section-heading"><h2 id="type-title" tabindex="-1">${category.label} at City Center</h2><p>Rents and sizes are indicative. Ask which spaces are currently available.</p></div>
     <div class="unit-grid">${category.units.map((unit) => unitCard(unit, category)).join('')}</div>
+    <aside class="inspect"><h3>What should I check before renting?</h3><p>${{
+      shop:'Measure the usable frontage and doorway. Ask whether signs, deliveries and your particular business activity are permitted on that floor.',
+      office:'Check the route a client would take to the office. Test mobile reception in the room and confirm internet providers, backup power and after-hours access.',
+      flat:'Visit the actual flat at a time you would normally be home. Check street noise, water pressure, natural light and what furniture stays.'
+    }[category.id]}</p></aside>
     ${relatedLinks(category)}
   </section>
   ${contact(`Hi City Center, I’d like to view ${category.label.toLowerCase()} at C1 Markaz, B-17. Could you share current availability and viewing times?`)}
@@ -271,17 +307,30 @@ function categoryPage(category) {
 function locationPage() {
   return `<section class="shell inner-hero" aria-labelledby="page-title">
     <div>${breadcrumb('Location')}<h1 id="page-title">City Center location in C1 Markaz</h1><p class="hero-lead">${escape(address)}</p><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
-    <figure class="hero-media">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '(min-width: 52rem) 45vw, 92vw' })}<figcaption>Concept image · Actual property may differ</figcaption></figure>
+    <figure class="hero-media">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '(min-width: 52rem) 45vw, 92vw' })}<figcaption>Illustration · Request current photos</figcaption></figure>
   </section>
   <section id="map" class="section shell guide" aria-labelledby="directions-title"><h2 id="directions-title" tabindex="-1">Getting here</h2>
-    <div><p>From GT Road, take the B-17 / Multi Gardens entrance and follow the sector roads toward C1 Markaz. Look for Street 41.</p><p>Google Maps lists City Center C1 Markaz at MRM7+H7R, Unnamed Road. Ask the leasing team for the exact entrance pin and where to park.</p><div class="action-row"><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${enquiryLink('Ask for the entrance pin', directionsMessage, 'location_pin', 'button button-secondary')}</div></div>
+    <div><p>From GT Road, take the B-17 / Multi Gardens entrance and follow the sector roads toward C1 Markaz.</p><p>Use the plus code MRM7+H7R in Islamabad to find the building. Ask the leasing team for the exact entrance pin and where to park.</p><div class="action-row"><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${enquiryLink('Ask for the entrance pin', directionsMessage, 'location_pin', 'button button-secondary')}</div></div>
   </section>
   ${contact()}
   ${faq()}`;
 }
 
 function guidePage() {
-  return `<section class="shell article-hero">${breadcrumb('Renting guide')}<h1>Renting in C1 Markaz.</h1><p class="hero-lead">What to check when choosing a shop, flat or office in B-17.</p></section>
+  return `<section class="shell article-hero">${breadcrumb('Renting guide')}<h1>Renting in C1 Markaz, B-17</h1><p class="hero-lead">What to check when choosing a shop, flat or office in B-17.</p></section>
+  <section id="costs" class="shell costs" aria-labelledby="cost-title">
+    <div><p class="eyebrow">Budget planner</p><h2 id="cost-title">How much will I need to move in?</h2>
+    <p>Add the first month’s rent, the security deposit and any other amounts due at signing. Ask leasing for a written breakdown before paying.</p>
+    <p>These are estimates. Blank fields add nothing to the total. They do not mean a charge is waived.</p></div>
+    <div class="planner" hidden>
+      <label>Space<select id="space-choice">${units.map(u=>`<option value="${u.id}" data-low="${u.rent[0]}" data-high="${u.rent[1]}">${escape(u.name)}</option>`).join('')}</select></label>
+      <p id="monthly"></p>
+      <label>Security deposit (PKR)<input type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="Enter amount if known"></label>
+      <label>Other upfront costs (PKR)<input type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="Fees or additional advance rent"></label>
+      <div class="estimate">Estimated move-in total<output id="cost-total" aria-live="polite"></output></div>
+      ${enquiryLink('Ask for a cost breakdown', undefined, 'budget_planner', 'button button-light')}
+    </div>
+  </section>
   <section class="section shell guide" aria-labelledby="guide-title"><h2 id="guide-title">At the viewing</h2>
     <div class="guide-content">
       <h3>Shops</h3><p>Visit during your usual business hours. Check the frontage, permitted use, signage, deliveries and utility needs. <a href="${categories[0].route}">Explore shops</a>.</p>
@@ -297,10 +346,10 @@ function guidePage() {
 const pages = [
   { path: '/', title: homeTitle, description: homeDescription, body: home() },
   ...categories.map((category) => ({
-    path: category.route, title: category.title, description: category.description, body: categoryPage(category)
+    path: category.route, title: category.title, description: overview(category), body: categoryPage(category)
   })),
-  { path: locationPath, title: 'City Center Location in C1 Markaz, B-17 Islamabad', description: 'Find City Center on Street 41, C1 Markaz. Open City Center C1 Markaz on Google Maps or ask for the exact entrance pin.', body: locationPage() },
-  { path: guidePath, title: 'C1 Markaz B-17 Renting Guide', description: 'A practical checklist for viewing shops, flats and offices in C1 Markaz, B-17 Islamabad.', body: guidePage() }
+  { path: locationPath, title: 'City Center Location in C1 Markaz, B-17 Islamabad', description: 'Find City Center at MRM7+H7R, Unnamed Road, Islamabad, Pakistan. Open City Center C1 Markaz on Google Maps or ask for the exact entrance pin.', body: locationPage() },
+  { path: guidePath, title: 'B-17 Rent Calculator & Viewing Guide', description: 'Estimate move-in costs for a shop, flat or office at City Center in C1 Markaz, B-17 Islamabad. Compare rent, add a deposit and prepare for your viewing.', body: guidePage() }
 ];
 
 const outputs = new Map(pages.map((entry) => [entry.path.slice(1) + 'index.html', page(entry)]));
@@ -327,6 +376,7 @@ if (hasDrift) process.exitCode = 1;
 
 if (process.argv.includes('--publish')) {
   const publicDir = new URL('dist/', root);
+  const { transformSync } = await import('esbuild');
   const assets = [
     'styles.css', 'main.js', 'vendor/vercel-analytics.js',
     'assets/site-icon.svg', ogImagePath.slice(1),
@@ -338,6 +388,15 @@ if (process.argv.includes('--publish')) {
   for (const file of [...outputs.keys(), ...new Set(assets)]) {
     const to = new URL(file, publicDir);
     mkdirSync(new URL('./', to), { recursive: true });
-    copyFileSync(new URL(file, root), to);
+    if (file === 'styles.css' || file === 'main.js') {
+      const loader = file === 'styles.css' ? 'css' : 'js';
+      const result = transformSync(readFileSync(new URL(file, root), 'utf8'), {
+        minify: true, loader, target: ['chrome100', 'safari15', 'firefox100'],
+        ...(loader === 'js' ? { format: 'iife' } : {})
+      });
+      writeFileSync(to, result.code);
+    } else {
+      copyFileSync(new URL(file, root), to);
+    }
   }
 }

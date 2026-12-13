@@ -51,8 +51,18 @@ if (filters) {
   const type = finder.elements.unit;
   const budget = finder.elements.budget;
 
-  function applyFilter(value) {
+  function applyFilter(value, persist = true) {
     type.value = value;
+    if (persist) {
+      const url = new URL(location.href);
+      url.searchParams.delete('filter');
+      if (value === 'all') url.searchParams.delete('unit');
+      else url.searchParams.set('unit', value);
+      if (budget.value) url.searchParams.set('budget', budget.value);
+      else url.searchParams.delete('budget');
+      url.hash = 'comparison';
+      history.replaceState(null, '', url);
+    }
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === value));
     for (const card of cards) {
       card.hidden = (value !== 'all' && card.dataset.category !== value) ||
@@ -70,7 +80,7 @@ if (filters) {
   const requested = (params.get('unit') || params.get('filter') || '').toLowerCase();
   budget.value = params.get('budget') || '';
   if (budget.selectedIndex < 0) budget.value = '';
-  applyFilter(buttons.some(button => button.dataset.filter === requested) ? requested : 'all');
+  applyFilter(buttons.some(button => button.dataset.filter === requested) ? requested : 'all', false);
   filters.hidden = finder.hidden = false;
   if (type.value !== 'all' && !location.hash) comparison.scrollIntoView();
   finder.addEventListener('submit', event => {
@@ -126,7 +136,7 @@ if (slides) {
     const active = options[current];
     options.forEach(el => el.setAttribute('aria-pressed', String(el === active)));
     const { image, alt, link: route, copy } = active.dataset;
-    const label = active.getAttribute('aria-label');
+    const label = active.dataset.label;
     heading.firstChild.textContent = image ? label + ' for rent ' : original[0].firstChild.textContent;
     lead.textContent = copy || original[1].textContent;
     link.href = route || original[2].getAttribute('href');
@@ -148,4 +158,32 @@ if (slides) {
     start = null;
   });
   slides.hidden = false;
+}
+
+const planner = document.querySelector('.planner');
+if (planner) {
+  const choice = planner.querySelector('select');
+  const charges = [...planner.querySelectorAll('input')];
+  const total = planner.querySelector('output');
+  const link = planner.querySelector('[data-enquiry]');
+  const selected = new URLSearchParams(location.search).get('space');
+  if ([...choice.options].some(option => option.value === selected)) choice.value = selected;
+  const amount = new Intl.NumberFormat('en-PK');
+  function estimate() {
+    const option = choice.selectedOptions[0];
+    const range = extra => 'PKR ' + [option.dataset.low, option.dataset.high]
+      .map(value => amount.format(Number(value) + extra)).join('–');
+    planner.querySelector('#monthly').textContent = 'First month: ' + range(0);
+    const invalid = charges.some(input => !input.validity.valid);
+    total.textContent = invalid ? 'Enter whole amounts from 0 to 999,999,999.' :
+      range(charges.reduce((sum, input) => sum + Number(input.value), 0));
+    const url = new URL(link.href);
+    url.searchParams.set('text', 'Hi City Center, could you confirm the rent, deposit, advance and other charges for a ' + option.textContent.toLowerCase() + ' in C1 Markaz, B-17?');
+    link.href = url.href;
+    link.dataset.unit = choice.value;
+  }
+  planner.addEventListener('input', estimate);
+  planner.addEventListener('change', estimate);
+  estimate();
+  planner.hidden = false;
 }

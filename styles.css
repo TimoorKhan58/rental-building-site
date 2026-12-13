@@ -432,3 +432,33 @@ h3 { font-size: var(--card-title); }
   .category-icon { display:none }
   .hero .hero-media figcaption { font-size:.68rem }
 }
+
+/* Rental guide and move-in estimates */
+.cost-link { display:inline-flex; align-items:center; min-height:2rem; font-size:.88rem; font-weight:750; color:#235189 }
+.inspect { margin:2rem 0; padding:1.6rem; background:#edf4ff; border-radius:1rem }
+.inspect h3 { font-size:1.27rem; margin-bottom:.6rem }
+.inspect p { max-width:76ch }
+.costs { display:grid; grid-template-columns:1fr 1fr; gap:clamp(1.5rem,6vw,5rem); margin-top:3rem; scroll-margin-top:1.2rem }
+.costs h2 { max-width:17ch }
+.costs h2 ~ p { margin-top:1rem; color:var(--muted); max-width:45ch }
+.planner { background:var(--night); color:white; padding:clamp(1.25rem,3vw,2.2rem); border-radius:1.3rem; display:grid; gap:1.1rem; min-width:0 }
+.planner label { font-weight:700; font-size:.92rem; display:grid; gap:.38rem }
+.planner :is(select,input) { min-width:0; width:100%; color:var(--ink); background:white; border-radius:.55rem; padding:.8rem; border:none; font:600 1rem var(--sans) }
+.planner :focus-visible { outline-color:var(--gold) }
+#monthly { font-size:.95rem; color:#e4edff; margin-top:-.55rem }
+.estimate { border-top:1px solid #ffffff47; padding-top:1rem }
+.estimate output { display:block; font-size:clamp(1.18rem,2vw,1.65rem); font-weight:800; color:var(--gold) }
+@media(max-width:48rem) {
+  .costs { grid-template-columns:minmax(0,1fr) }
+  .cost-link { min-height:2.65rem }
+}
+
+/* Reserve the mobile header and calculator before deferred scripts initialize. */
+@media (scripting:enabled) and (max-width:42rem) {
+  .menu-toggle[hidden] { display:block !important }
+  .menu-toggle[aria-expanded=false] + .site-nav { display:none }
+}
+@media (scripting:enabled) {
+  .planner[hidden] { display:grid !important; visibility:hidden }
+}
+#monthly,.estimate output { min-height:1.65em }

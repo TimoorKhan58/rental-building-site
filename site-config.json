@@ -1,8 +1,8 @@
 {
   "origin": "https://rental-building-site.vercel.app",
   "brandName": "City Center",
-  "streetAddress": "Street 41, C1 Markaz",
-  "locality": "B-17, Islamabad",
+  "streetAddress": "MRM7+H7R, Unnamed Road",
+  "locality": "Islamabad, Pakistan",
   "ogImagePath": "/assets/og-share.jpg",
   "phones": [
     {
@@ -24,7 +24,7 @@
       "route": "/shops-for-rent-c1-markaz-b17/",
       "title": "Shops for Rent in C1 Markaz, B-17 Islamabad",
       "headline": "Shop rentals in C1 Markaz, B-17",
-      "description": "Compare typical shop rents and sizes at City Center on Street 41 in C1 Markaz, B-17 Islamabad. Ask about frontage, current availability and a viewing.",
+      "description": "Compare typical shop rents and sizes at City Center in C1 Markaz, B-17 Islamabad. Ask about frontage, current availability and a viewing.",
       "image": "retail",
       "alt": "Street-facing retail interior concept with corner glazing",
       "units": [
@@ -108,7 +108,7 @@
       "route": "/offices-for-rent-b17-islamabad/",
       "title": "Offices for Rent in B-17 Islamabad",
       "headline": "Offices for rent in B-17 Islamabad",
-      "description": "See indicative office rents and sizes at City Center on Street 41 in C1 Markaz, B-17. Ask about fit-out, current availability and a viewing.",
+      "description": "See indicative office rents and sizes at City Center in C1 Markaz, B-17. Ask about fit-out, current availability and a viewing.",
       "image": "workspace",
       "alt": "Illustrative office suite with a glass meeting room",
       "units": [
