@@ -43,10 +43,12 @@ function brand() {
 
 function header(path) {
   const home = path === '/';
-  return `<header class="site-header${home ? ' home-header' : ''}"><div class="shell header-row">
+  return `<header class="site-header${home ? ' home-header' : ''}"><div class="utility"><div class="shell"><a href="https://wa.me/${leasing.whatsappE164}">WhatsApp · ${leasing.phoneDisplay}</a><a href="tel:${leasing.phoneTel}">Call leasing</a></div></div>
+  <div class="shell header-row">
     ${brand()}
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-navigation" hidden>Menu</button>
     <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
+      <a href="/"${home ? ' aria-current="page"' : ''}>Home</a>
       <a href="${home ? '#units' : '/#units'}">Explore spaces</a>
       <a href="${home ? '#location' : locationPath}"${path === locationPath ? ' aria-current="page"' : ''}>Location</a>
       <a href="${home ? '#faq' : '/#faq'}">FAQ</a>
@@ -199,16 +201,21 @@ function locationCard() {
 function home() {
   return `<section id="pathways" class="hero" aria-labelledby="home-title">
     <figure class="hero-media" id="gallery">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '100vw' })}<figcaption>Architectural illustration · actual property differs</figcaption></figure>
-    <div class="shell hero-content">
+    <div class="shell hero-content" aria-live="polite">
       <p class="eyebrow"><span class="location-mark" aria-hidden="true"></span>C1 Markaz · B-17 Islamabad</p>
       <h1 id="home-title">Shops, flats &amp; offices <span>in B-17 Islamabad</span></h1>
-      <p class="hero-lead">Compare rental types and indicative rents at City Center, Street 41, C1 Markaz.</p>
+      <p class="hero-lead">Explore City Center on Street 41. Compare monthly rents and arrange a visit with our leasing team.</p>
       <div class="hero-actions"><a class="button button-light" href="#units">Explore spaces</a><a class="hero-viewing" href="#contact">Request a viewing</a></div>
     </div>
+    <div class="slides" hidden>
+      <button type="button" aria-label="Previous slide">‹</button>
+      <button type="button" aria-label="Overview" aria-pressed="true">01</button>
+      ${categories.map((c,i)=>`<button type="button" aria-label="${c.label}" aria-pressed="false" data-image="${c.image}" data-alt="${escape(c.alt)}" data-link="${c.route}" data-copy="${escape(c.description)}">0${i+2}</button>`).join('')}
+      <button type="button" aria-label="Next slide">›</button>
+    </div>
   </section>
-  <div class="space-rail"><nav class="shell hero-categories" aria-label="Browse by rental type">${categories.map(({ id, route, label }) => `<a href="${route}"><span class="rail-detail">${{shop: 'Retail', flat: 'Residential', office: 'Workspace'}[id]}</span><strong>${label}</strong><span class="rail-arrow" aria-hidden="true"></span></a>`).join('')}</nav></div>
   <section id="units" class="section shell listings" aria-labelledby="units-title">
-    <div class="section-heading"><h2 id="units-title" tabindex="-1">Find your space.</h2><p>Explore shops, flats and offices at City Center. Monthly rents in PKR are indicative.</p></div>
+    <div class="section-heading"><h2 id="units-title" tabindex="-1">Find your <span>space</span></h2><p>Explore shops, flats and offices at City Center. Monthly rents in PKR are indicative.</p></div>
     <div class="category-grid">${categoryCards()}</div>
     <p class="gallery-note">Interior illustrations. Ask for current photos of available units.</p>
     <div class="unit-comparison">

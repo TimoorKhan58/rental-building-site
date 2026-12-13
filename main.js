@@ -81,3 +81,31 @@ if (viewingOptions) {
     whatsapp.dataset.unit = selected.dataset.viewingUnit;
   });
 }
+
+const slides = document.querySelector('.slides');
+if (slides) {
+  const options = [...slides.querySelectorAll('[aria-pressed]')];
+  const heading = document.querySelector('#home-title');
+  const lead = document.querySelector('.hero .hero-lead');
+  const link = document.querySelector('.hero-actions a');
+  const photo = document.querySelector('#gallery img');
+  const original = [heading, lead, link, photo].map(el => el.cloneNode(true));
+  let current = 0;
+  function show(index) {
+    current = (index + options.length) % options.length;
+    const active = options[current];
+    options.forEach(el => el.setAttribute('aria-pressed', String(el === active)));
+    const { image, alt, link: route, copy } = active.dataset;
+    const label = active.getAttribute('aria-label');
+    heading.firstChild.textContent = image ? label + ' for rent ' : original[0].firstChild.textContent;
+    lead.textContent = copy || original[1].textContent;
+    link.href = route || original[2].getAttribute('href');
+    link.textContent = image ? 'Explore ' + label.toLowerCase() : original[2].textContent;
+    photo.srcset = image ? '/assets/media/' + image + '-800.webp 800w' : original[3].srcset;
+    photo.alt = alt || original[3].alt;
+  }
+  slides.firstElementChild.onclick = () => show(current - 1);
+  slides.lastElementChild.onclick = () => show(current + 1);
+  options.forEach((el, i) => el.onclick = () => show(i));
+  slides.hidden = false;
+}
