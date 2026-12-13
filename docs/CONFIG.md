@@ -4,7 +4,7 @@
 
 Set `origin` to the verified public HTTPS host and regenerate the site. All canonical URLs, the sitemap, robots, social metadata and structured data use this value. The current value is the working Vercel production host. If a custom domain is confirmed, configure and verify it in Vercel before changing `origin`.
 
-The cards describe rental types and use indicative rents. Publish unit-level availability after leasing confirms the unit, rent and last-checked date. The Maps button searches the street address. Use a confirmed entrance pin if leasing supplies one.
+The cards describe rental types and use indicative rents. Publish unit-level availability after leasing confirms the unit, rent and last-checked date. The Maps button opens the City Center C1 Markaz place listing. Its coordinates identify the listing, not a verified entrance. Keep leasing contacts separate from the Maps listing phone.
 
 ## Media
 

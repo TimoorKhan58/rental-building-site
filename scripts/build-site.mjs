@@ -7,7 +7,7 @@ const [leasing, alternate] = phones;
 const address = `${streetAddress}, ${locality}`;
 const locationPath = '/location/c1-markaz-b17-islamabad/';
 const guidePath = '/c1-markaz-b17-renting-guide/';
-const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address + ', Pakistan');
+const mapUrl = 'https://www.google.com/maps/search/?api=1&query=City%20Center%20C1%20Markaz&query_place_id=ChIJa9ZyDrCj3zgRFLOuObRFeLo';
 const number = new Intl.NumberFormat('en-PK');
 const homeTitle = 'City Center B-17 | Shops, Flats & Offices for Rent';
 const homeDescription = 'Explore shops, 1–3 bedroom flats and offices at City Center, Street 41, C1 Markaz, B-17 Islamabad. Compare indicative rents and request a viewing.';
@@ -73,7 +73,7 @@ function schema(path, title, description) {
       '@type': 'PostalAddress', streetAddress,
       addressLocality: 'Islamabad', addressRegion: 'Islamabad Capital Territory', addressCountry: 'PK'
     },
-    telephone: leasing.phoneTel, hasMap: mapUrl
+    telephone: leasing.phoneTel, hasMap: mapUrl, geo: { '@type': 'GeoCoordinates', latitude: 33.6839993, longitude: 72.8131336 }
   };
   const page = {
     '@type': 'WebPage', '@id': origin + path + '#page', url: origin + path,
@@ -196,7 +196,7 @@ function contact(message, chooseType = false) {
 function locationCard() {
   return `<section id="location" class="location-block" aria-labelledby="location-title"><div class="shell location-layout">
     <div><p class="eyebrow">Location</p><h2 id="location-title" tabindex="-1">Find us in <span>C1 Markaz</span></h2><p>City Center is on Street 41 in B-17, Islamabad. Ask the leasing team for the exact entrance pin before setting out.</p><a class="text-link" href="${locationPath}">Read the location guide</a></div>
-    <div class="address-card"><span class="location-mark" aria-hidden="true"></span><h3>Street 41</h3><p>C1 Markaz · B-17 Islamabad</p><a class="button button-secondary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Search address on Google Maps</a></div>
+    <div class="address-card"><span class="location-mark" aria-hidden="true"></span><h3>City Center C1 Markaz</h3><p>Street 41 · B-17, Islamabad</p><a class="button button-secondary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
   </div></section>`;
 }
 
@@ -270,11 +270,11 @@ function categoryPage(category) {
 
 function locationPage() {
   return `<section class="shell inner-hero" aria-labelledby="page-title">
-    <div>${breadcrumb('Location')}<h1 id="page-title">City Center location in C1 Markaz</h1><p class="hero-lead">${escape(address)}</p><a class="button button-primary" href="#map">Get directions</a></div>
+    <div>${breadcrumb('Location')}<h1 id="page-title">City Center location in C1 Markaz</h1><p class="hero-lead">${escape(address)}</p><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
     <figure class="hero-media">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '(min-width: 52rem) 45vw, 92vw' })}<figcaption>Concept image · Actual property may differ</figcaption></figure>
   </section>
   <section id="map" class="section shell guide" aria-labelledby="directions-title"><h2 id="directions-title" tabindex="-1">Getting here</h2>
-    <div><p>From GT Road, take the B-17 / Multi Gardens entrance and follow the sector roads toward C1 Markaz. Look for Street 41.</p><p>The map link searches the street address. Ask the leasing team for the exact entrance pin and where to park.</p><div class="action-row"><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Search Google Maps</a>${enquiryLink('Ask for the entrance pin', directionsMessage, 'location_pin', 'button button-secondary')}</div></div>
+    <div><p>From GT Road, take the B-17 / Multi Gardens entrance and follow the sector roads toward C1 Markaz. Look for Street 41.</p><p>Google Maps lists City Center C1 Markaz at MRM7+H7R, Unnamed Road. Ask the leasing team for the exact entrance pin and where to park.</p><div class="action-row"><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${enquiryLink('Ask for the entrance pin', directionsMessage, 'location_pin', 'button button-secondary')}</div></div>
   </section>
   ${contact()}
   ${faq()}`;
@@ -299,7 +299,7 @@ const pages = [
   ...categories.map((category) => ({
     path: category.route, title: category.title, description: category.description, body: categoryPage(category)
   })),
-  { path: locationPath, title: 'City Center Location in C1 Markaz, B-17 Islamabad', description: 'Find City Center on Street 41, C1 Markaz. Search the address on Google Maps or ask for the exact entrance pin.', body: locationPage() },
+  { path: locationPath, title: 'City Center Location in C1 Markaz, B-17 Islamabad', description: 'Find City Center on Street 41, C1 Markaz. Open City Center C1 Markaz on Google Maps or ask for the exact entrance pin.', body: locationPage() },
   { path: guidePath, title: 'C1 Markaz B-17 Renting Guide', description: 'A practical checklist for viewing shops, flats and offices in C1 Markaz, B-17 Islamabad.', body: guidePage() }
 ];
 
