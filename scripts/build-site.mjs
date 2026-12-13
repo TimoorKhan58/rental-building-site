@@ -38,18 +38,19 @@ function image(key, alt, { eager = false, sizes = '(min-width: 1050px) 360px, (m
 }
 
 function brand() {
-  return `<a class="brand" href="/" aria-label="City Center home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>City Center</strong><small>Islamabad</small></span></a>`;
+  return `<a class="brand" href="/" aria-label="City Center home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>City Center</strong><small>B-17 · Islamabad</small></span></a>`;
 }
 
 function header(path) {
   const home = path === '/';
-  return `<header class="site-header${home ? ' home-header' : ''}"><div class="utility"><div class="shell"><a href="https://wa.me/${leasing.whatsappE164}">WhatsApp · ${leasing.phoneDisplay}</a><a href="tel:${leasing.phoneTel}">Call leasing</a></div></div>
+  return `<header class="site-header${home ? ' home-header' : ''}"><div class="utility"><div class="shell"><a href="https://wa.me/${leasing.whatsappE164}">WhatsApp · ${leasing.phoneDisplay}</a><a href="tel:${leasing.phoneTel}">Call leasing</a><a class="address-link" href="${locationPath}">Street 41 · C1 Markaz, Islamabad</a></div></div>
   <div class="shell header-row">
     ${brand()}
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-navigation" hidden>Menu</button>
     <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
       <a href="/"${home ? ' aria-current="page"' : ''}>Home</a>
-      <a href="${home ? '#units' : '/#units'}">Explore spaces</a>
+      <a href="${home ? '#units' : '/#units'}">Spaces</a>
+      <a href="${guidePath}"${path === guidePath ? ' aria-current="page"' : ''}>Renting guide</a>
       <a href="${home ? '#location' : locationPath}"${path === locationPath ? ' aria-current="page"' : ''}>Location</a>
       <a href="${home ? '#faq' : '/#faq'}">FAQ</a>
     </nav>
@@ -133,12 +134,12 @@ function page({ path, title, description, body }) {
 
 function unitCard(unit, category) {
   const message = `Hi City Center, I’m interested in viewing a ${unit.name.toLowerCase()} at C1 Markaz, B-17. Could you share current availability, exact rent, deposit, photos and viewing times?`;
-  return `<article id="unit-${unit.id}" class="unit-card" data-category="${category.id}">
+  return `<article id="unit-${unit.id}" class="unit-card" data-category="${category.id}" data-min="${unit.rent[0]}">
     <div class="unit-title"><h3>${escape(unit.name)}</h3></div>
     <p class="unit-facts"><span>Approx. ${escape(unit.size)}</span><span>${escape(unit.detail)}</span></p>
     <div class="unit-bottom">
       <p><strong>PKR ${rent(unit.rent)}</strong> <span>/ month</span></p>
-      ${enquiryLink('Ask about this space', message, 'unit_card', 'unit-enquiry', unit.id)}
+      ${enquiryLink('Check availability', message, 'unit_card', 'unit-enquiry', unit.id)}
     </div>
   </article>`;
 }
@@ -184,9 +185,10 @@ function contact(message, chooseType = false) {
     <div><p class="eyebrow">City Center leasing</p><h2 id="contact-title" tabindex="-1">See it in person.</h2><p>Ask about current availability, exact rent and a time to see the space.</p></div>
     <div class="viewing-panel">
       <h3>Request a viewing</h3>
-      ${picker ? picker + '\n      ' : ''}<div class="contact-actions">${enquiryLink('Open WhatsApp', message, 'viewing_section', 'button button-light')}
+      ${picker ? picker + '\n      ' : ''}<label class="preference" hidden>Preferred day or time (optional)<input type="text" maxlength="80" placeholder="e.g. Saturday after 2 pm"></label>
+      <div class="contact-actions">${enquiryLink('Open WhatsApp', message, 'viewing_section', 'button button-light')}
       <a href="tel:${leasing.phoneTel}">Call ${escape(leasing.phoneDisplay)}</a>
-      <a class="contact-secondary" href="tel:${alternate.phoneTel}">Alternate call number ${escape(alternate.phoneDisplay)}</a></div>
+      <a class="contact-secondary" href="tel:${alternate.phoneTel}">Alternate call number ${escape(alternate.phoneDisplay)}</a></div><p class="handoff">Review your message in WhatsApp. Leasing will confirm the time.</p>
     </div>
   </div></section>`;
 }
@@ -200,12 +202,12 @@ function locationCard() {
 
 function home() {
   return `<section id="pathways" class="hero" aria-labelledby="home-title">
-    <figure class="hero-media" id="gallery">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '100vw' })}<figcaption>Architectural illustration · actual property differs</figcaption></figure>
+    <figure class="hero-media" id="gallery">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '100vw' })}<figcaption>Concept image · Actual property may differ</figcaption></figure>
     <div class="shell hero-content" aria-live="polite">
-      <p class="eyebrow"><span class="location-mark" aria-hidden="true"></span>C1 Markaz · B-17 Islamabad</p>
+      <p class="eyebrow"><span class="location-mark" aria-hidden="true"></span>City Center · C1 Markaz</p>
       <h1 id="home-title">Shops, flats &amp; offices <span>in B-17 Islamabad</span></h1>
-      <p class="hero-lead">Explore City Center on Street 41. Compare monthly rents and arrange a visit with our leasing team.</p>
-      <div class="hero-actions"><a class="button button-light" href="#units">Explore spaces</a><a class="hero-viewing" href="#contact">Request a viewing</a></div>
+      <p class="hero-lead">From a street-front shop to a three-bedroom flat, compare spaces on Street 41 and plan your visit.</p>
+      <div class="hero-actions"><a class="button button-light" href="#units">Explore spaces</a><a class="hero-viewing" href="#comparison">Compare rents</a></div>
     </div>
     <div class="slides" hidden>
       <button type="button" aria-label="Previous slide">‹</button>
@@ -214,15 +216,26 @@ function home() {
       <button type="button" aria-label="Next slide">›</button>
     </div>
   </section>
+  <form class="finder shell" action="#comparison" hidden>
+    <label>Space type<select name="unit"><option value="all">All spaces</option>${categories.map(c=>`<option value="${c.id}">${c.label}</option>`).join('')}</select></label>
+    <label>Monthly budget<select name="budget"><option value="">Any budget</option>${[25000,30000,35000,40000,45000,50000].map(n=>`<option value="${n}">PKR ${number.format(n)}</option>`).join('')}</select></label>
+    <button class="button button-primary" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 7 7"></path></svg> Find spaces</button>
+  </form>
   <section id="units" class="section shell listings" aria-labelledby="units-title">
-    <div class="section-heading"><h2 id="units-title" tabindex="-1">Find your <span>space</span></h2><p>Explore shops, flats and offices at City Center. Monthly rents in PKR are indicative.</p></div>
+    <div class="section-heading"><h2 id="units-title" tabindex="-1">Explore <span>City Center</span></h2><p>Choose a space to see sizes, indicative monthly rents and questions to ask at a viewing.</p></div>
     <div class="category-grid">${categoryCards()}</div>
     <p class="gallery-note">Interior illustrations. Ask for current photos of available units.</p>
-    <div class="unit-comparison">
-      <div class="comparison-heading"><h3>Compare rental types</h3><div class="filters" role="group" aria-label="Filter rental types" hidden><button type="button" data-filter="all" aria-pressed="true">All</button>${categories.map(({ id, label }) => `<button type="button" data-filter="${id}" aria-pressed="false">${label}</button>`).join('')}</div></div>
-      <p class="sr-only" role="status" id="filter-status"></p>
+    <div class="unit-comparison" id="comparison" tabindex="-1">
+      <div class="comparison-heading"><h3>Compare monthly rents</h3><div class="filters" role="group" aria-label="Filter rental types" hidden><button type="button" data-filter="all" aria-pressed="true">All</button>${categories.map(({ id, label }) => `<button type="button" data-filter="${id}" aria-pressed="false">${label}</button>`).join('')}</div></div>
+      <div class="results"><p role="status" id="filter-status"></p><button type="button" id="reset-search" hidden>Clear filters</button></div>
       <div class="unit-grid">${categories.map((category) => category.units.map((unit) => unitCard(unit, category)).join('')).join('')}</div>
     </div>
+  </section>
+  <section class="visit shell" aria-labelledby="visit-title">
+    <div><p class="eyebrow">Viewing guide</p><h2 id="visit-title">Plan your visit</h2><a class="text-link" href="${guidePath}">Read the full renting guide →</a></div>
+    <ol><li><h3>Shortlist a space</h3><p>Compare floor area and monthly rent. Ask for current photos of the exact unit.</p></li>
+    <li><h3>Confirm the full cost</h3><p>Check the deposit, maintenance fees and utility charges with leasing.</p></li>
+    <li><h3>Arrange a walkthrough</h3><p>Agree on a time and request the entrance pin before leaving for C1 Markaz.</p></li></ol>
   </section>
   ${locationCard()}
   ${contact(undefined, true)}
@@ -243,11 +256,11 @@ function relatedLinks(category) {
 
 function categoryPage(category) {
   return `<section class="shell inner-hero" aria-labelledby="page-title">
-    <div>${breadcrumb(category.label)}<h1 id="page-title">${escape(category.headline)}</h1><p class="hero-lead">${escape(category.description)}</p><a class="button button-primary" href="#types">Compare rental types</a></div>
+    <div>${breadcrumb(category.label)}<h1 id="page-title">${escape(category.headline)}</h1><p class="hero-lead">${escape(category.description)}</p><a class="button button-primary" href="#types">View sizes and rents</a></div>
     <figure class="hero-media">${image(category.image, category.alt, { eager: true })}<figcaption>Interior illustration · actual unit differs</figcaption></figure>
   </section>
   <section id="types" class="section shell" aria-labelledby="type-title">
-    <div class="section-heading"><h2 id="type-title" tabindex="-1">Typical ${category.label.toLowerCase()}.</h2><p>Rents and sizes are indicative. Ask which spaces are currently available.</p></div>
+    <div class="section-heading"><h2 id="type-title" tabindex="-1">${category.label} at City Center</h2><p>Rents and sizes are indicative. Ask which spaces are currently available.</p></div>
     <div class="unit-grid">${category.units.map((unit) => unitCard(unit, category)).join('')}</div>
     ${relatedLinks(category)}
   </section>
@@ -258,7 +271,7 @@ function categoryPage(category) {
 function locationPage() {
   return `<section class="shell inner-hero" aria-labelledby="page-title">
     <div>${breadcrumb('Location')}<h1 id="page-title">City Center location in C1 Markaz</h1><p class="hero-lead">${escape(address)}</p><a class="button button-primary" href="#map">Get directions</a></div>
-    <figure class="hero-media">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '(min-width: 52rem) 45vw, 92vw' })}<figcaption>Architectural illustration · actual property differs</figcaption></figure>
+    <figure class="hero-media">${image('exterior', 'Architectural concept of a mid-rise building at dusk', { eager: true, sizes: '(min-width: 52rem) 45vw, 92vw' })}<figcaption>Concept image · Actual property may differ</figcaption></figure>
   </section>
   <section id="map" class="section shell guide" aria-labelledby="directions-title"><h2 id="directions-title" tabindex="-1">Getting here</h2>
     <div><p>From GT Road, take the B-17 / Multi Gardens entrance and follow the sector roads toward C1 Markaz. Look for Street 41.</p><p>The map link searches the street address. Ask the leasing team for the exact entrance pin and where to park.</p><div class="action-row"><a class="button button-primary" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">Search Google Maps</a>${enquiryLink('Ask for the entrance pin', directionsMessage, 'location_pin', 'button button-secondary')}</div></div>

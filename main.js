@@ -45,41 +45,71 @@ if (filters) {
   const cards = [...document.querySelectorAll('[data-category]')];
   const status = document.querySelector('#filter-status');
 
+  const finder = document.querySelector('.finder');
+  const reset = document.querySelector('#reset-search');
+  const comparison = document.querySelector('#comparison');
+  const type = finder.elements.unit;
+  const budget = finder.elements.budget;
+
   function applyFilter(value) {
+    type.value = value;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === value));
-    for (const card of cards) card.hidden = value !== 'all' && card.dataset.category !== value;
-    const count = cards.filter((card) => !card.hidden).length;
-    status.textContent = `Showing ${count} rental ${count === 1 ? 'type' : 'types'}.`;
+    for (const card of cards) {
+      card.hidden = (value !== 'all' && card.dataset.category !== value) ||
+        (budget.value !== '' && Number(card.dataset.min) > Number(budget.value));
+    }
+    const count = cards.filter(card => !card.hidden).length;
+    const limit = budget.value ? ' starting at or below ' + budget.selectedOptions[0].textContent : '';
+    status.textContent = count
+      ? count + ' rental ' + (count === 1 ? 'type' : 'types') + limit + '. Rents are indicative.'
+      : 'No matching spaces' + limit + '. Try another type or increase your budget.';
+    reset.hidden = !budget.value && value === 'all';
   }
 
   const params = new URLSearchParams(location.search);
   const requested = (params.get('unit') || params.get('filter') || '').toLowerCase();
-  const hasFilter = buttons.some((button) => button.dataset.filter === requested);
-  applyFilter(hasFilter ? requested : 'all');
-  filters.hidden = false;
-  if (hasFilter && requested !== 'all' && !location.hash) {
-    document.querySelector('.unit-comparison').scrollIntoView();
-  }
-
-  filters.addEventListener('click', (event) => {
+  budget.value = params.get('budget') || '';
+  if (budget.selectedIndex < 0) budget.value = '';
+  applyFilter(buttons.some(button => button.dataset.filter === requested) ? requested : 'all');
+  filters.hidden = finder.hidden = false;
+  if (type.value !== 'all' && !location.hash) comparison.scrollIntoView();
+  finder.addEventListener('submit', event => {
+    event.preventDefault();
+    applyFilter(type.value);
+    comparison.focus({ preventScroll:true });
+    comparison.scrollIntoView();
+  });
+  reset.addEventListener('click', () => {
+    budget.value = '';
+    applyFilter('all');
+    buttons[0].focus();
+  });
+  filters.addEventListener('click', event => {
     const button = event.target.closest('button[data-filter]');
     if (button) applyFilter(button.dataset.filter);
   });
 }
 
-const viewingOptions = document.querySelector('.viewing-options');
-if (viewingOptions) {
-  const whatsapp = document.querySelector('#contact a[data-enquiry]');
-  const choices = [...viewingOptions.querySelectorAll('[data-viewing-href]')];
-
-  viewingOptions.hidden = false;
-  viewingOptions.addEventListener('click', (event) => {
-    const selected = event.target.closest('button[data-viewing-href]');
-    if (!selected) return;
-    for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === selected));
-    whatsapp.href = selected.dataset.viewingHref;
-    whatsapp.dataset.unit = selected.dataset.viewingUnit;
-  });
+const whatsapp = document.querySelector('#contact a[data-enquiry]');
+if (whatsapp) {
+  const preference = document.querySelector('.preference');
+  const input = preference.querySelector('input');
+  const choices = [...document.querySelectorAll('[data-viewing-href]')];
+  const initial = whatsapp.href;
+  function updateEnquiry() {
+    const choice = choices.find(button => button.getAttribute('aria-pressed') === 'true');
+    const url = new URL(choice?.dataset.viewingHref || initial);
+    if (input.value.trim()) url.searchParams.set('text', url.searchParams.get('text') + ' My preferred time is ' + input.value.trim() + '.');
+    whatsapp.href = url.href;
+    if (choice) whatsapp.dataset.unit = choice.dataset.viewingUnit;
+  }
+  preference.hidden = false;
+  input.addEventListener('input', updateEnquiry);
+  if (choices.length) document.querySelector('.viewing-options').hidden = false;
+  choices.forEach(button => button.addEventListener('click', () => {
+    choices.forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+    updateEnquiry();
+  }));
 }
 
 const slides = document.querySelector('.slides');
@@ -107,5 +137,15 @@ if (slides) {
   slides.firstElementChild.onclick = () => show(current - 1);
   slides.lastElementChild.onclick = () => show(current + 1);
   options.forEach((el, i) => el.onclick = () => show(i));
+  let start;
+  const hero = slides.closest('.hero');
+  hero.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive:true });
+  hero.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = start.clientX - end.clientX;
+    if (Math.abs(dx) > Math.max(55, 2 * Math.abs(start.clientY - end.clientY))) show(current + Math.sign(dx));
+    start = null;
+  });
   slides.hidden = false;
 }
