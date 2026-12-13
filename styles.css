@@ -409,11 +409,14 @@ h3 { font-size: var(--card-title); }
   .finder button { grid-column:1/-1; min-height:3rem; padding:.7rem }
   .category-media { aspect-ratio:1.17 }
   .category-content { padding-inline:1.45rem }
-  .category-icon { display:block; right:1.5rem }
+  .category-icon { display:grid; right:1.5rem }
+  .viewing-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem }
+  .viewing-options button { min-height:2.85rem }
   .category-rent { font-size:1rem }
   .category-grid { gap:1.35rem }
   .unit-card { grid-template-columns:1fr; gap:.55rem; padding:1.25rem }
-  .unit-facts { display:flex }
+  .unit-facts { display:flex; column-gap:.45rem }
+  .unit-facts span + span::before { content:"·"; margin-right:.45rem }
   .unit-bottom { border-top:1px solid var(--line); padding-top:.8rem; gap:.8rem }
   .unit-enquiry { width:100%; justify-content:center }
   .filters button,.viewing-options button { font-size:.88rem; padding:.45rem .68rem }
@@ -421,4 +424,11 @@ h3 { font-size: var(--card-title); }
 }
 @media(min-width:56.01rem) and (max-width:57.99rem) {
   .slides { bottom:6rem; padding:0 }
+}
+@media(max-width:22rem) {
+  .finder { grid-template-columns:100% }
+  .finder label+label { padding:0; border:0 }
+  .filters { display:grid; width:100%; grid-template-columns:repeat(2,1fr) }
+  .category-icon { display:none }
+  .hero .hero-media figcaption { font-size:.68rem }
 }
