@@ -1,6 +1,14 @@
-# City Center · C1 Markaz, B-17
+# City Center | Rental search in C1 Markaz, B-17
 
-Static rental site with six indexable routes. The HTML renders with JavaScript disabled. JavaScript adds mobile menu controls and rental filters. Enquiry links open drafts in WhatsApp.
+[Explore the live site](https://rental-building-site.vercel.app/)
+
+Visitors can compare rental options and request photos without filling out a contact form. Try filtering the listings on a phone, opening a property and reviewing the prefilled WhatsApp enquiry. You can close the draft without sending it.
+
+## How the site works
+
+- **Page delivery** — The build generates six indexable HTML routes. Listing content remains readable with JavaScript disabled.
+- **Mobile interaction** — JavaScript adds navigation controls and filters to the rendered pages.
+- **Maintenance** — Shared property data lives in [site-config.json](site-config.json). The [build script](scripts/build-site.mjs) generates pages from that data.
 
 ## Local development
 
